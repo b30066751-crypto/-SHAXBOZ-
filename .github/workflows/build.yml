@@ -29,18 +29,18 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download 4.7.2-stable -R godotengine/godot-builds -p "*linux.x86_64.zip" -O godot.zip
+          gh release download 4.7.2-stable -R godotengine/godot-builds -p "Godot_v4.7.2-stable_linux.x86_64.zip" -O godot.zip
           unzip -q godot.zip
-          chmod +x Godot_v4.7.2-stable*
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
           mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
-          gh release download 4.7.2-stable -R godotengine/godot-builds -p "*export_templates.tpz" -O templates.tpz
+          gh release download 4.7.2-stable -R godotengine/godot-builds -p "Godot_v4.7.2-stable_export_templates.tpz" -O templates.tpz
           unzip -q templates.tpz -d temp_tpl
           mv temp_tpl/templates/* ~/.local/share/godot/export_templates/4.7.2.stable/
 
       - name: Build Debug APK
         run: |
           mkdir -p build/android
-          ./Godot_v4.7.2-stable* --headless --verbose --export-debug "Android" build/android/shoxruza_shaxboz.apk
+          ./Godot_v4.7.2-stable_linux.x86_64 --headless --verbose --export-debug "Android" build/android/shoxruza_shaxboz.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
