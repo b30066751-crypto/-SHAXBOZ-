@@ -1,46 +1,19 @@
 ; Engine configuration file.
-; It's best edited using the editor UI and not directly,
-; since the parameters that go here are not all obvious.
-;
-; Format:
-;   [section] ; section goes between []
-;   param=value ; assign values to parameters
-
 config_version=5
 
 [application]
 
-config/name="Новый игровой проект"
-run/main_scene="uid://dbbxrfoqjd3ae"
-config/features=PackedStringArray("4.7", "Mobile")
-config/icon="uid://bx40bofn7yy27"
-
-[audio]
-
-buses/default_bus_layout="uid://ctlrfjywt8f41"
+config/name="Shoxruza va Shaxboz 3D"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.2", "GL Compatibility")
 
 [display]
 
-window/size/viewport_width=1880
+window/size/viewport_width=1920
 window/size/viewport_height=900
-window/size/mode=3
-window/size/borderless=true
-window/subwindows/embed_subwindows=false
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
-
-[internationalization]
-
-rendering/root_node_layout_direction=3
-locale/root_node_layout_direction=3
-
-[physics]
-
-3d/physics_engine="Jolt Physics"
+window/handheld/orientation=0
 
 [rendering]
 
-rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.4764167, 0.18117535, 0.29928774, 1)
