@@ -6,48 +6,29 @@ on:
   workflow_dispatch:
 
 jobs:
-  export-android:
+  build:
     runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.2.2
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Setup Android SDK & Keystore
+      - name: Setup Keystore
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" > /dev/null
-          mkdir -p ~/.android ~/.config/godot
+          mkdir -p ~/.android
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.android/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
-          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s/.android/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$ANDROID_HOME" "$HOME" > ~/.config/godot/editor_settings-4.7.tres
 
-      - name: Download Godot 4.7.2 & Templates
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Import Project
+        run: godot --headless --import
+
+      - name: Export APK
         run: |
-          gh release download 4.7.2-stable -R godotengine/godot-builds -p "Godot_v4.7.2-stable_linux.x86_64.zip" -O godot.zip
-          unzip -q godot.zip
-          chmod +x Godot_v4.7.2-stable_linux.x86_64
-          mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
-          gh release download 4.7.2-stable -R godotengine/godot-builds -p "Godot_v4.7.2-stable_export_templates.tpz" -O templates.tpz
-          unzip -q templates.tpz -d temp_tpl
-          mv temp_tpl/templates/* ~/.local/share/godot/export_templates/4.7.2.stable/
+          mkdir -p build
+          godot --headless --verbose --export-debug "Android" build/shoxruza_shaxboz_3d.apk
 
-      - name: Build Clean Debug APK
-        run: |
-          mkdir -p build/android
-          printf '\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n' >> project.godot
-          printf '[preset.0]\nname="Android"\nplatform="Android"\nrunnable=true\nexport_filter="all_resources"\nexport_path="build/android/shoxruza_shaxboz.apk"\n\n[preset.0.options]\ngradle_build/use_gradle_build=false\narchitectures/armeabi-v7a=false\narchitectures/arm64-v8a=true\npackage/unique_name="com.shoxruza.shaxboz.game"\npackage/name="Shoxruza va Shaxboz"\n' > export_presets.cfg
-          ./Godot_v4.7.2-stable_linux.x86_64 --headless --import
-          ./Godot_v4.7.2-stable_linux.x86_64 --headless --export-debug "Android" build/android/shoxruza_shaxboz.apk
-
-      - name: Upload APK
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Shoxruza-Shaxboz-APK
-          path: build/android/shoxruza_shaxboz.apk
+          name: Shoxruza-Shaxboz-3D-APK
+          path: build/shoxruza_shaxboz_3d.apk
